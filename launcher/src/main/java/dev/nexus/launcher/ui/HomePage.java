@@ -67,11 +67,11 @@ public final class HomePage extends VBox implements MainWindow.Page {
                 cardPhoto(I18n.t("home.card.accounts"), subAcc, null, window::showAccounts, false));
         cards.setAlignment(Pos.CENTER);
 
-        String[] btns = {I18n.t("home.btn.settings"), I18n.t("home.btn.mods"), I18n.t("home.btn.instances")};
+        String[] btns = {I18n.t("home.btn.settings"), I18n.t("home.btn.mods"), I18n.t("home.btn.instances"), I18n.t("nav.curseforge")};
         Runnable[] acts = {window::showSettings, () -> {
             Instance m = lastPlayed();
             if (m != null) window.showInstance(m, "mods");
-        }, this::goInstances};
+        }, this::goInstances, window::showCurseForge};
         HBox bar = new HBox(10);
         bar.setAlignment(Pos.CENTER);
         for (int i = 0; i < btns.length; i++) {

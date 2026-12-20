@@ -108,6 +108,14 @@ processResources {
 // No jar is built: the launcher is shipped as plain class files (app/) next to a jlink runtime.
 tasks.named('jar') { enabled = false }
 
+tasks.register('testCurseForgeImport', JavaExec) {
+    group = 'verification'
+    description = 'Tests CurseForge ZIP parsing, safe import, and rollback'
+    dependsOn 'testClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.nexus.launcher.curseforge.CurseForgeImportTest'
+}
+
 tasks.register('testUpdateMechanics', JavaExec) {
     group = 'verification'
     description = 'Runs updater and native starter smoke tests without a test framework'

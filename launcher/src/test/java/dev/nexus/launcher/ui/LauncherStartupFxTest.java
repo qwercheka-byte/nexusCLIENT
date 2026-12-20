@@ -51,6 +51,11 @@ public final class LauncherStartupFxTest {
                 window.showAccounts();
                 if (find(root, AccountsPage.class) == null)
                     throw new AssertionError("Minecraft accounts page is not accessible");
+                window.showCurseForge();
+                root.applyCss();
+                ((Parent) root).layout();
+                if (find(root, CurseForgePage.class) == null || root.lookup("#curseforge-import") == null)
+                    throw new AssertionError("CurseForge import page is not accessible");
                 window.showHome();
                 if (find(root, HomePage.class) == null)
                     throw new AssertionError("Navigation back to home failed");

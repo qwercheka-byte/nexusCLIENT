@@ -271,6 +271,10 @@ public final class MainWindow {
         setPage(instancesPage, "instances");
     }
 
+    public void showCurseForge() {
+        setPage(new CurseForgePage(this), "curseforge");
+    }
+
     public void showInstance(Instance inst, String tab) {
         setPage(new InstancePage(this, inst, tab), "instances");
     }

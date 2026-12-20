@@ -25,6 +25,10 @@ public final class Instance {
     public long created;
     public long lastPlayed;
     public long playtimeSeconds;
+    /** Optional source information; older instances remain unchanged. */
+    public String source = "";
+    public int curseForgeRequiredFiles;
+    public int curseForgeCopiedMods;
 
     // Per-instance overrides; null/blank = launcher default
     public Integer minMemoryMb;
