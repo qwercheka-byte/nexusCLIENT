@@ -85,6 +85,39 @@ public final class InstanceManager {
         return inst;
     }
 
+    /** Commits a fully prepared import in one move; no existing instance is overwritten. */
+    public static synchronized Instance createImported(Path stage, String name, String mc, LoaderType loader,
+                                                        String loaderVersion, int requiredFiles, int copiedMods) throws IOException {
+        Path parent = LauncherDirs.instances().toAbsolutePath().normalize();
+        Path prepared = stage.toAbsolutePath().normalize();
+        if (!parent.equals(prepared.getParent()) || !prepared.getFileName().toString().startsWith(".curseforge-import-")
+                || Files.isSymbolicLink(prepared) || !Files.isDirectory(prepared.resolve("minecraft/mods")))
+            throw new IOException("Invalid prepared import directory");
+        String displayName = name == null || name.isBlank() ? "CurseForge" : name.trim();
+        String base = FileUtil.safeName("CurseForge - " + displayName);
+        String id = base;
+        int n = 2;
+        while (Files.exists(parent.resolve(id))) id = base + " (" + n++ + ")";
+        Instance inst = new Instance();
+        inst.id = id;
+        inst.dir = prepared;
+        inst.name = displayName;
+        inst.mcVersion = mc;
+        inst.loader = loader.name();
+        inst.loaderVersion = loaderVersion;
+        inst.created = System.currentTimeMillis();
+        inst.source = "curseforge";
+        inst.curseForgeRequiredFiles = requiredFiles;
+        inst.curseForgeCopiedMods = copiedMods;
+        save(inst);
+        Path target = parent.resolve(id);
+        Files.move(prepared, target); // no replacement; the importer removes its own stage on failure
+        inst.dir = target;
+        instances.add(0, inst);
+        Log.info("Imported CurseForge instance " + id + " (" + inst.describe() + ")");
+        return inst;
+    }
+
     public static synchronized void save(Instance inst) throws IOException {
         Json.write(inst.configFile(), inst);
     }
