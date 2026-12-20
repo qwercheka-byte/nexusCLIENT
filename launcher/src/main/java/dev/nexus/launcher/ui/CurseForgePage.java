@@ -1,6 +1,7 @@
 package dev.nexus.launcher.ui;
 
 import dev.nexus.launcher.curseforge.CurseForgeImport;
+import dev.nexus.launcher.curseforge.NexusShare;
 import dev.nexus.launcher.i18n.I18n;
 import dev.nexus.launcher.instance.Instance;
 import dev.nexus.launcher.instance.InstanceManager;
@@ -47,7 +48,14 @@ final class CurseForgePage extends VBox {
         site.setOnAction(e -> window.openLink("https://www.curseforge.com/minecraft/modpacks"));
         VBox intro=new VBox(10,step,explanation,note,site);
         intro.getStyleClass().add("card"); intro.setPadding(new Insets(18));
-        VBox body=new VBox(18,header,intro,Fx.label(I18n.t("cf.imported"),"h2"),list);
+        Label shareTitle=Fx.label(I18n.t("share.cardTitle"),"h2");
+        Label shareInfo=Fx.label(I18n.t("share.cardInfo"),"dim"); shareInfo.setWrapText(true);
+        Button share=Fx.button(I18n.t("share.fromFolder"),Icons.FOLDER,"ghost");
+        share.setId("share-pack-folder");
+        share.setOnAction(e -> SharePackDialog.chooseInstalled(window));
+        VBox shareCard=new VBox(10,shareTitle,shareInfo,share);
+        shareCard.getStyleClass().add("card"); shareCard.setPadding(new Insets(18));
+        VBox body=new VBox(18,header,intro,shareCard,Fx.label(I18n.t("cf.imported"),"h2"),list);
         body.setMaxWidth(860); body.setPadding(new Insets(0,12,20,0));
         ScrollPane scroll=new ScrollPane(body); scroll.setFitToWidth(true);
         VBox.setVgrow(scroll, Priority.ALWAYS); getChildren().add(scroll);
@@ -67,17 +75,42 @@ final class CurseForgePage extends VBox {
     private static boolean isZip(File file) { return file.isFile() && file.getName().toLowerCase(Locale.ROOT).endsWith(".zip"); }
     private void chooseArchive() {
         FileChooser chooser=new FileChooser(); chooser.setTitle(I18n.t("cf.chooseZip"));
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CurseForge ZIP", "*.zip"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Nexus / CurseForge ZIP", "*.zip"));
         File file=chooser.showOpenDialog(window.stage());
         if (file != null) inspect(file.toPath());
     }
+    private record Archive(CurseForgeImport.Pack curseForge, NexusShare.Preview shared) {}
     private void inspect(Path path) {
         choose.setDisable(true);
-        Fx.async(() -> CurseForgeImport.inspect(path), pack -> {
-            choose.setDisable(false); confirm(path,pack);
+        Fx.async(() -> NexusShare.isShare(path) ? new Archive(null, NexusShare.inspect(path))
+                : new Archive(CurseForgeImport.inspect(path), null), archive -> {
+            choose.setDisable(false);
+            if (archive.shared()!=null) confirmShare(path,archive.shared()); else confirm(path,archive.curseForge());
         }, error -> {
             choose.setDisable(false); Modal.message(I18n.t("cf.errorTitle"), I18n.t("cf.invalid",Fx.errorText(error)));
         });
+    }
+    private void confirmShare(Path archive, NexusShare.Preview preview) {
+        NexusShare.Metadata md=preview.metadata();
+        Modal modal=Modal.of(I18n.t("share.importTitle")).width(620);
+        Label metadata=Fx.label(I18n.t("share.importMetadata",md.name(),md.mc(),md.loader().display(),
+                md.loaderVersion()==null ? "" : md.loaderVersion(),preview.files().size(),preview.mods()),"dim");
+        metadata.setWrapText(true);
+        Label warning=Fx.label(I18n.t("share.importWarning"),"settings-note"); warning.setWrapText(true);
+        modal.content(metadata,warning);
+        Button cancel=modal.closeButton(I18n.t("common.cancel"),null,null);
+        Button accept=modal.button(I18n.t("cf.import"),"primary",() -> {});
+        accept.setOnAction(e -> {
+            accept.setDisable(true); cancel.setDisable(true); modal.closable(false); accept.setText(I18n.t("cf.importing"));
+            Fx.async(() -> NexusShare.importPack(archive,preview), instance -> {
+                modal.close(); window.instancesChanged(); window.select(instance); refresh();
+                Modal.message(I18n.t("cf.doneTitle"), I18n.t("share.importDone",instance.name,preview.mods()));
+            }, error -> {
+                modal.closable(true); accept.setDisable(false); cancel.setDisable(false); accept.setText(I18n.t("cf.import"));
+                Modal.message(I18n.t("cf.errorTitle"), I18n.t("cf.failed",Fx.errorText(error)));
+            });
+        });
+        modal.show();
     }
     private void confirm(Path archive, CurseForgeImport.Pack pack) {
         Modal modal=Modal.of(I18n.t("cf.previewTitle")).width(620);
@@ -114,11 +147,13 @@ final class CurseForgePage extends VBox {
     }
     void refresh() {
         list.getChildren().clear();
-        List<Instance> imported=InstanceManager.all().stream().filter(i -> "curseforge".equals(i.source)).toList();
+        List<Instance> imported=InstanceManager.all().stream().filter(i -> "curseforge".equals(i.source) || "nexus-share".equals(i.source)).toList();
         if (imported.isEmpty()) { Label empty=Fx.label(I18n.t("cf.empty"),"dim"); empty.setWrapText(true); list.getChildren().add(empty); return; }
         for (Instance inst : imported) {
             Label name=Fx.label(inst.name,"h3");
-            Label details=Fx.label(inst.describe()+" · "+I18n.t("cf.files",inst.curseForgeRequiredFiles,inst.curseForgeCopiedMods),"dim","small");
+            String summary = "nexus-share".equals(inst.source) ? I18n.t("share.files",inst.curseForgeCopiedMods)
+                    : I18n.t("cf.files",inst.curseForgeRequiredFiles,inst.curseForgeCopiedMods);
+            Label details=Fx.label(inst.describe()+" · "+summary,"dim","small");
             details.setWrapText(true);
             Button open=Fx.button(I18n.t("instances.open"),Icons.OPEN,"ghost");
             open.setOnAction(e -> { window.select(inst); window.showInstance(inst,"mods"); });

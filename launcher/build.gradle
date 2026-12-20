@@ -116,6 +116,14 @@ tasks.register('testCurseForgeImport', JavaExec) {
     mainClass = 'dev.nexus.launcher.curseforge.CurseForgeImportTest'
 }
 
+tasks.register('testNexusShare', JavaExec) {
+    group = 'verification'
+    description = 'Tests portable Nexus share archives and safe round-trip import'
+    dependsOn 'testClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.nexus.launcher.curseforge.NexusShareTest'
+}
+
 tasks.register('testUpdateMechanics', JavaExec) {
     group = 'verification'
     description = 'Runs updater and native starter smoke tests without a test framework'

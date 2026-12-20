@@ -53,12 +53,14 @@ final class InstancePage extends VBox implements MainWindow.Page {
         folder.setOnAction(e -> Fx.openPath(inst.gameDir()));
         Button more = Fx.iconButton(Icons.MORE, null);
         more.setOnAction(e -> {
+            MenuItem share = new MenuItem(I18n.t("share.menu"));
+            share.setOnAction(x -> SharePackDialog.exportInstance(window, inst));
             MenuItem dup = new MenuItem(I18n.t("instances.duplicate"));
             dup.setOnAction(x -> InstanceActions.duplicate(window, inst));
             MenuItem del = new MenuItem(I18n.t("instances.delete"));
             del.getStyleClass().add("danger");
             del.setOnAction(x -> InstanceActions.delete(window, inst, window::showInstances));
-            new ContextMenu(dup, del).show(more, javafx.geometry.Side.BOTTOM, 0, 4);
+            new ContextMenu(share, dup, del).show(more, javafx.geometry.Side.BOTTOM, 0, 4);
         });
         HBox header = new HBox(12, back, tileHolder, titles, Fx.spacer(), folder, more, play);
         header.getStyleClass().add("page-header");

@@ -65,8 +65,23 @@ public final class CurseForgeImport {
             }
         }
         if (manifest == null) throw new IOException("ZIP does not contain manifest.json at its root");
-        JsonObject o;
         try (InputStream in = zip.getInputStream(manifest)) {
+            return readManifest(in);
+        }
+    }
+
+    /** Reads metadata from a CurseForge-installed modpack's manifest.json. */
+    public static Pack inspectManifest(Path manifest) throws IOException {
+        if (!Files.isRegularFile(manifest, LinkOption.NOFOLLOW_LINKS))
+            throw new IOException("The selected folder does not contain manifest.json");
+        try (InputStream in = Files.newInputStream(manifest)) {
+            return readManifest(in);
+        }
+    }
+
+    private static Pack readManifest(InputStream in) throws IOException {
+        JsonObject o;
+        try {
             byte[] bytes = in.readNBytes(MAX_MANIFEST + 1);
             if (bytes.length > MAX_MANIFEST) throw new IOException("Manifest is too large");
             o = Json.parseObject(new String(bytes, StandardCharsets.UTF_8));
@@ -203,7 +218,7 @@ public final class CurseForgeImport {
         Files.createDirectories(out.getParent());
         return out;
     }
-    private static void safePath(String name) throws IOException {
+    static void safePath(String name) throws IOException {
         if (name == null || name.isEmpty() || name.length()>1024 || name.startsWith("/") || name.indexOf('\\')>=0)
             throw new IOException("Unsafe archive path");
         for (String part : name.split("/", -1)) {

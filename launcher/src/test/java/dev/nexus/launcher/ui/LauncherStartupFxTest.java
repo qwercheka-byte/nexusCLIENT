@@ -54,8 +54,9 @@ public final class LauncherStartupFxTest {
                 window.showCurseForge();
                 root.applyCss();
                 ((Parent) root).layout();
-                if (find(root, CurseForgePage.class) == null || root.lookup("#curseforge-import") == null)
-                    throw new AssertionError("CurseForge import page is not accessible");
+                if (find(root, CurseForgePage.class) == null || root.lookup("#curseforge-import") == null
+                        || root.lookup("#share-pack-folder") == null)
+                    throw new AssertionError("CurseForge import and share page is not accessible");
                 window.showHome();
                 if (find(root, HomePage.class) == null)
                     throw new AssertionError("Navigation back to home failed");

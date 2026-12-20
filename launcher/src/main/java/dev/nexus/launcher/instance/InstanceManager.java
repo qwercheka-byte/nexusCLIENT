@@ -88,13 +88,24 @@ public final class InstanceManager {
     /** Commits a fully prepared import in one move; no existing instance is overwritten. */
     public static synchronized Instance createImported(Path stage, String name, String mc, LoaderType loader,
                                                         String loaderVersion, int requiredFiles, int copiedMods) throws IOException {
+        return commitImport(stage, name, mc, loader, loaderVersion, requiredFiles, copiedMods, "curseforge");
+    }
+
+    /** Commits a fully checked Nexus share archive without changing existing instances. */
+    public static synchronized Instance createShared(Path stage, String name, String mc, LoaderType loader,
+                                                      String loaderVersion, int copiedMods) throws IOException {
+        return commitImport(stage, name, mc, loader, loaderVersion, 0, copiedMods, "nexus-share");
+    }
+
+    private static Instance commitImport(Path stage, String name, String mc, LoaderType loader,
+                                         String loaderVersion, int requiredFiles, int copiedMods, String source) throws IOException {
         Path parent = LauncherDirs.instances().toAbsolutePath().normalize();
         Path prepared = stage.toAbsolutePath().normalize();
         if (!parent.equals(prepared.getParent()) || !prepared.getFileName().toString().startsWith(".curseforge-import-")
                 || Files.isSymbolicLink(prepared) || !Files.isDirectory(prepared.resolve("minecraft/mods")))
             throw new IOException("Invalid prepared import directory");
         String displayName = name == null || name.isBlank() ? "CurseForge" : name.trim();
-        String base = FileUtil.safeName("CurseForge - " + displayName);
+        String base = FileUtil.safeName((source.equals("curseforge") ? "CurseForge - " : "Nexus - ") + displayName);
         String id = base;
         int n = 2;
         while (Files.exists(parent.resolve(id))) id = base + " (" + n++ + ")";
@@ -106,7 +117,7 @@ public final class InstanceManager {
         inst.loader = loader.name();
         inst.loaderVersion = loaderVersion;
         inst.created = System.currentTimeMillis();
-        inst.source = "curseforge";
+        inst.source = source;
         inst.curseForgeRequiredFiles = requiredFiles;
         inst.curseForgeCopiedMods = copiedMods;
         save(inst);
@@ -114,7 +125,7 @@ public final class InstanceManager {
         Files.move(prepared, target); // no replacement; the importer removes its own stage on failure
         inst.dir = target;
         instances.add(0, inst);
-        Log.info("Imported CurseForge instance " + id + " (" + inst.describe() + ")");
+        Log.info("Imported " + source + " instance " + id + " (" + inst.describe() + ")");
         return inst;
     }
 

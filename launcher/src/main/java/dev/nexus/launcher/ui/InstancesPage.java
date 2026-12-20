@@ -160,12 +160,14 @@ final class InstancesPage extends VBox implements MainWindow.Page {
         open.setOnAction(e -> window.showInstance(inst, "mods"));
         MenuItem folder = new MenuItem(I18n.t("instances.openGameFolder"));
         folder.setOnAction(e -> Fx.openPath(inst.gameDir()));
+        MenuItem share = new MenuItem(I18n.t("share.menu"));
+        share.setOnAction(e -> SharePackDialog.exportInstance(window, inst));
         MenuItem dup = new MenuItem(I18n.t("instances.duplicate"));
         dup.setOnAction(e -> InstanceActions.duplicate(window, inst));
         MenuItem del = new MenuItem(I18n.t("instances.delete"));
         del.getStyleClass().add("danger");
         del.setOnAction(e -> InstanceActions.delete(window, inst, null));
-        return new ContextMenu(play, open, folder, new SeparatorMenuItem(), dup, del);
+        return new ContextMenu(play, open, folder, new SeparatorMenuItem(), share, dup, del);
     }
 
     void updateSelection() {
