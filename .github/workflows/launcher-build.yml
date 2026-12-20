@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: 'Publish release v1.3.21 after the PR has been merged'
+        description: 'Publish release v1.3.22 after the PR has been merged'
         type: boolean
         required: true
         default: false
@@ -86,7 +86,7 @@ jobs:
       - name: Test updater on Windows
         working-directory: launcher
         shell: cmd
-        run: gradlew.bat testUpdateMechanics testBrandLogo testLiquidMotion testLiquidFx -PclientPackage=../updates/nexus-client-1.0.35-mc1.21.11.zip -PclientVersion=1.0.35
+        run: gradlew.bat testUpdateMechanics testBrandLogo testLiquidMotion testLiquidFx testLauncherStartupFx -PclientPackage=../updates/nexus-client-1.0.35-mc1.21.11.zip -PclientVersion=1.0.35
 
   publish:
     if: github.event_name == 'workflow_dispatch' && inputs.publish
@@ -123,25 +123,25 @@ jobs:
           root = Path('release')
           manifest_path = root / 'nexus-update.json'
           manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
-          assert manifest['launcher']['version'] == '1.2.12'
+          assert manifest['launcher']['version'] == '1.2.13'
           assert manifest['client']['version'] == '1.0.35'
-          app = root / 'updates/nexus-launcher-1.2.12-app.zip'
+          app = root / 'updates/nexus-launcher-1.2.13-app.zip'
           entry = manifest['launcher']['files']['win-app']
           assert hashlib.sha256(app.read_bytes()).hexdigest() == entry['sha256']
           assert app.stat().st_size == entry['size']
-          entry['url'] = f"https://github.com/{os.environ['GH_REPO']}/releases/download/v1.3.21/{app.name}"
+          entry['url'] = f"https://github.com/{os.environ['GH_REPO']}/releases/download/v1.3.22/{app.name}"
           client = root / 'updates/nexus-client-1.0.35-mc1.21.11.zip'
           client_entry = manifest['client']['files']['1.21.11']
           assert hashlib.sha256(client.read_bytes()).hexdigest() == client_entry['sha256']
           assert client.stat().st_size == client_entry['size']
           assert client_entry['sha256'] == '9a2b40ba557222525693e9366c3ae6af2005e6dd822602029445009a03ea1d71'
-          client_entry['url'] = f"https://github.com/{os.environ['GH_REPO']}/releases/download/v1.3.21/{client.name}"
+          client_entry['url'] = f"https://github.com/{os.environ['GH_REPO']}/releases/download/v1.3.22/{client.name}"
           manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
           PY
-          gh release create v1.3.21 --target "$TARGET_SHA" --draft \
-            --title 'Nexus Client 1.0.35 — анимация HUD и меню' \
-            --notes 'Плавное перетаскивание HUD, исправленные рамки и анимация открытия меню RShift. Внимание: версия не проверена запуском в Minecraft.' \
+          gh release create v1.3.22 --target "$TARGET_SHA" --draft \
+            --title 'Nexus Launcher 1.2.13 — без активации' \
+            --notes 'Убран экран входа и активации Nexus Client. Аккаунты Minecraft и установленный клиент 1.0.35 сохранены.' \
             'release/Nexus Launcher.exe' 'release/Nexus Launcher.zip' \
-            release/nexus-update.json release/updates/nexus-launcher-1.2.12-app.zip \
+            release/nexus-update.json release/updates/nexus-launcher-1.2.13-app.zip \
             release/updates/nexus-client-1.0.35-mc1.21.11.zip
-          gh release edit v1.3.21 --draft=false --latest
+          gh release edit v1.3.22 --draft=false --latest

@@ -126,11 +126,9 @@ public final class MainWindow {
         background.attach(stage);
         stage.show();
         if (chrome != null && s.windowMaximized) chrome.maximize();
-        // license gate first: pages and the play bar stay inaccessible until granted
-        LicenseGate.require(root, () -> {
-            showHome();
-            afterStart();
-        });
+        // Open the launcher directly; Minecraft account management remains available in Accounts.
+        showHome();
+        afterStart();
     }
 
     // ---- updates ----
