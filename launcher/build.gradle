@@ -140,6 +140,14 @@ tasks.register('testLiquidFx', JavaExec) {
     mainClass = 'dev.nexus.launcher.ui.LiquidBackgroundFxTest'
 }
 
+tasks.register('testLauncherStartupFx', JavaExec) {
+    group = 'verification'
+    description = 'Checks direct startup and account navigation; requires a graphical display'
+    dependsOn 'testClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.nexus.launcher.ui.LauncherStartupFxTest'
+}
+
 /** Development start on any OS with the JavaFX of the machine running Gradle. */
 tasks.register('run', JavaExec) {
     group = 'application'
