@@ -124,6 +124,20 @@ tasks.register('testNexusShare', JavaExec) {
     mainClass = 'dev.nexus.launcher.curseforge.NexusShareTest'
 }
 
+tasks.register('testFriendsIntegration', Exec) {
+    group = 'verification'
+    description = 'Runs the friends service and Java client integration tests locally'
+    dependsOn 'testClasses'
+    workingDir file('../friends-server')
+    environment 'PYTHONDONTWRITEBYTECODE', '1'
+    doFirst {
+        def isWindows = System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('win')
+        environment 'NEXUS_JAVA', new File(System.getProperty('java.home'), isWindows ? 'bin/java.exe' : 'bin/java').absolutePath
+        environment 'NEXUS_FRIENDS_TEST_CLASSPATH', sourceSets.test.runtimeClasspath.asPath
+        commandLine(isWindows ? 'python' : 'python3', '-m', 'unittest', '-v', 'test_server')
+    }
+}
+
 tasks.register('testUpdateMechanics', JavaExec) {
     group = 'verification'
     description = 'Runs updater and native starter smoke tests without a test framework'

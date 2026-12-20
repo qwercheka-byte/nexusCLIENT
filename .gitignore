@@ -7,3 +7,5 @@ client/recovery-1.0.34/artifacts/
 dist-out/
 
 **/__pycache__/
+friends-server/.env
+friends-server/friends-data/

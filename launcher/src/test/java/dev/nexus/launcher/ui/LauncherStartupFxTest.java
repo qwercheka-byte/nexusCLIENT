@@ -57,6 +57,19 @@ public final class LauncherStartupFxTest {
                 if (find(root, CurseForgePage.class) == null || root.lookup("#curseforge-import") == null
                         || root.lookup("#share-pack-folder") == null)
                     throw new AssertionError("CurseForge import and share page is not accessible");
+                window.showFriends();
+                root.applyCss();
+                ((Parent) root).layout();
+                if (find(root, FriendsPage.class) == null || root.lookup("#friends-server") == null)
+                    throw new AssertionError("Friends setup page is not accessible");
+                // A fake loopback profile exercises the chat layout without contacting any public service.
+                Files.writeString(temp.resolve("friends-identity.json"),
+                        "{\"server\":\"http://127.0.0.1:1\",\"id\":\"NX-0123456789AB\",\"name\":\"Test\",\"token\":\"" + "a".repeat(43) + "\"}");
+                window.showFriends();
+                root.applyCss();
+                ((Parent) root).layout();
+                if (find(root, FriendsPage.class) == null || root.lookup("#friends-list") == null)
+                    throw new AssertionError("Connected friends page is not accessible");
                 window.showHome();
                 if (find(root, HomePage.class) == null)
                     throw new AssertionError("Navigation back to home failed");

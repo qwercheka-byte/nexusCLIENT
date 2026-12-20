@@ -1,0 +1,42 @@
+services:
+  friends:
+    build: .
+    restart: unless-stopped
+    environment:
+      NEXUS_TRUST_PROXY_IPS: 172.29.58.2
+      NEXUS_MAX_FILE_BYTES: 1073741824
+      NEXUS_MAX_STORAGE_BYTES: 10737418240
+      NEXUS_MAX_USER_STORAGE_BYTES: 3221225472
+      NEXUS_FILE_TTL_SECONDS: 604800
+    volumes:
+      - friends-data:/data
+    networks:
+      friends-net:
+        ipv4_address: 172.29.58.3
+    # No port is published on the host: only the HTTPS proxy reaches this service.
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      NEXUS_DOMAIN: ${NEXUS_DOMAIN:?Set NEXUS_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      friends-net:
+        ipv4_address: 172.29.58.2
+    depends_on:
+      - friends
+volumes:
+  friends-data:
+  caddy-data:
+  caddy-config:
+networks:
+  friends-net:
+    ipam:
+      config:
+        - subnet: 172.29.58.0/24

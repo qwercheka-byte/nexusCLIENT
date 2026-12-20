@@ -36,6 +36,7 @@ final class Sidebar extends VBox {
         getChildren().add(brand);
         add("instances", I18n.t("nav.instances"), Icons.GRID, window::showInstances);
         add("curseforge", I18n.t("nav.curseforge"), Icons.DOWNLOAD, window::showCurseForge);
+        add("friends", I18n.t("nav.friends"), Icons.PERSON, window::showFriends);
         add("accounts", I18n.t("nav.accounts"), Icons.PERSON, window::showAccounts);
         add("settings", I18n.t("nav.settings"), Icons.SETTINGS, window::showSettings);
         add("about", I18n.t("nav.about"), Icons.INFO, window::showAbout);

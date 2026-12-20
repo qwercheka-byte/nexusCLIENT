@@ -1,0 +1,7 @@
+{$NEXUS_DOMAIN} {
+    reverse_proxy friends:8765 {
+        # The Python backend trusts only this proxy's fixed container IP.
+        # Overwrite, rather than pass through, any caller-supplied value.
+        header_up X-Forwarded-For {remote_host}
+    }
+}

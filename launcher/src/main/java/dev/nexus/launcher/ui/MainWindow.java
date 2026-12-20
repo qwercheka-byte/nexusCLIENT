@@ -275,6 +275,10 @@ public final class MainWindow {
         setPage(new CurseForgePage(this), "curseforge");
     }
 
+    public void showFriends() {
+        setPage(new FriendsPage(this), "friends");
+    }
+
     public void showInstance(Instance inst, String tab) {
         setPage(new InstancePage(this, inst, tab), "instances");
     }
